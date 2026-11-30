@@ -1,26 +1,23 @@
 {% extends "base.html" %}
 
 {#
-  One form for both Add and Edit.
-  - Add:  Parker passes nothing (or an empty task)
-  - Edit: Parker passes `task` with its current details
-  - Error: Parker passes `task` with what the user typed, plus `errors`
-           (the dict from Sherwin's validate_task_data, e.g. {"name": "Task name is required."})
-  Field names match Sherwin's taskfuncs.py: name, type, due, urgency, difficulty (+ notes)
+  Add Task form.
+  - Normal: Parker passes nothing
+  - Error:  Parker passes `task` with what the user typed, plus `errors`
+            (the dict from Sherwin's validate_task_data, e.g. {"name": "Task name is required."})
+  Field names match Sherwin's taskfuncs.py: name, type, due, urgency, difficulty
+  (Edit and notes come in a later week.)
 #}
 
-{% set editing = task and task.id %}
-
-{% block title %}{{ "Edit Task" if editing else "Add Task" }} - TaskWare{% endblock %}
+{% block title %}Add Task - TaskWare{% endblock %}
 
 {% block content %}
-<h1>{{ "Edit Task" if editing else "Add Task" }}</h1>
+<h1>Add Task</h1>
 
 {% if errors %}
   <div class="errors">
     <p>Please fix the following:</p>
     <ul>
-      {# Sherwin's validate_task_data gives errors as {"name": "message", ...} #}
       {% for error in (errors.values() if errors is mapping else errors) %}
         <li>{{ error }}</li>
       {% endfor %}
@@ -28,7 +25,7 @@
   </div>
 {% endif %}
 
-<form method="post" action="{{ '/edit/' ~ task.id if editing else '/add' }}" class="task-form">
+<form method="post" action="/add" class="task-form">
 
   <label for="name">Task name</label>
   <input type="text" id="name" name="name" value="{{ task.name if task else '' }}" maxlength="100" required>
@@ -63,12 +60,9 @@
     </div>
   </div>
 
-  <label for="notes">Notes <span class="optional">(optional)</span></label>
-  <textarea id="notes" name="notes" rows="4">{{ task.notes if task and task.notes else '' }}</textarea>
-
   <div class="form-actions">
     <a href="/" class="btn">Cancel</a>
-    <button type="submit" class="btn btn-primary">{{ "Save Changes" if editing else "Add Task" }}</button>
+    <button type="submit" class="btn btn-primary">Add Task</button>
   </div>
 </form>
 {% endblock %}

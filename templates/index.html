@@ -24,17 +24,12 @@
             <span>Difficulty: {{ task.difficulty }}/5</span>
           </div>
 
-          {% if task.notes %}
-            <details class="notes">
-              <summary>Notes</summary>
-              <p>{{ task.notes }}</p>
-            </details>
-          {% endif %}
-
           <div class="task-actions">
-            <a href="/edit/{{ task.id }}" class="btn">Edit</a>
             <form action="/complete/{{ task.id }}" method="post">
               <button type="submit" class="btn btn-done">Complete</button>
+            </form>
+            <form action="/remove/{{ task.id }}" method="post">
+              <button type="submit" class="btn btn-remove">Remove</button>
             </form>
           </div>
         </li>
@@ -63,12 +58,11 @@
             <span>Difficulty: {{ task.difficulty }}/5</span>
           </div>
 
-          {% if task.notes %}
-            <details class="notes">
-              <summary>Notes</summary>
-              <p>{{ task.notes }}</p>
-            </details>
-          {% endif %}
+          <div class="task-actions">
+            <form action="/remove/{{ task.id }}" method="post">
+              <button type="submit" class="btn btn-remove">Remove</button>
+            </form>
+          </div>
         </li>
       {% endfor %}
     </ul>

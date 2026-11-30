@@ -98,6 +98,15 @@ section h2 {
   background: #23703f;
 }
 
+.btn-remove {
+  color: #a12a2a;
+  border-color: #e3b4b4;
+}
+
+.btn-remove:hover {
+  background: #fbe3e3;
+}
+
 /* ---------- Task cards ---------- */
 .task-list {
   list-style: none;
