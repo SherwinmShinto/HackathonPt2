@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-top">
+  <h1>My Tasks</h1>
+  <a href="/add" class="btn btn-primary">+ Add Task</a>
+</div>
+
+<section>
+  <h2>Pending <span class="count">{{ pending_tasks|length }}</span></h2>
+
+  {% if pending_tasks %}
+    <ul class="task-list">
+      {% for task in pending_tasks %}
+        <li class="task-card">
+          <div class="task-main">
+            <h3 class="task-name">{{ task.name }}</h3>
+            <span class="tag tag-{{ task.type|lower }}">{{ task.type }}</span>
+          </div>
+
+          <div class="task-info">
+            <span>Due: {{ task.due if task.due else "No due date" }}</span>
+            <span>Urgency: {{ task.urgency }}/5</span>
+            <span>Difficulty: {{ task.difficulty }}/5</span>
+          </div>
+
+          {% if task.notes %}
+            <details class="notes">
+              <summary>Notes</summary>
+              <p>{{ task.notes }}</p>
+            </details>
+          {% endif %}
+
+          <div class="task-actions">
+            <a href="/edit/{{ task.id }}" class="btn">Edit</a>
+            <form action="/complete/{{ task.id }}" method="post">
+              <button type="submit" class="btn btn-done">Complete</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No pending tasks. Add one to get started.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Completed <span class="count">{{ completed_tasks|length }}</span></h2>
+
+  {% if completed_tasks %}
+    <ul class="task-list">
+      {% for task in completed_tasks %}
+        <li class="task-card completed">
+          <div class="task-main">
+            <h3 class="task-name">{{ task.name }}</h3>
+            <span class="tag tag-{{ task.type|lower }}">{{ task.type }}</span>
+          </div>
+
+          <div class="task-info">
+            <span>Due: {{ task.due if task.due else "No due date" }}</span>
+            <span>Urgency: {{ task.urgency }}/5</span>
+            <span>Difficulty: {{ task.difficulty }}/5</span>
+          </div>
+
+          {% if task.notes %}
+            <details class="notes">
+              <summary>Notes</summary>
+              <p>{{ task.notes }}</p>
+            </details>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Nothing completed yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
