@@ -1,6 +1,6 @@
-# 2633-mini-hackathon-1
+# TaskWare
 
-# How to run
+# How to Run
 
 **First time setup:**
 
