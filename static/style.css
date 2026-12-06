@@ -1,316 +1,873 @@
-/* ---------- Base ---------- */
-* {
-  box-sizing: border-box;
+/* =========================================================
+   TaskWare - shared colours and fonts (from the team rules)
+   ========================================================= */
+:root {
+  --purple: #4F46E5;
+  --purple-dark: #4338CA;
+  --purple-soft: #EEF0FF;
+  --bg: #F5F6FA;
+  --card: #FFFFFF;
+  --border: #E3E5EC;
+  --text: #1C1E26;
+  --muted: #6B7080;
+  --red: #DC2626;
+  --yellow: #EAB308;
+  --green: #16A34A;
+  --overdue-bg: #ECEEF2;
+  --radius: 14px;
+  --gap: 18px;
+  --tap: 44px;               /* smallest button height, easy on a phone */
+  --heading: "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, sans-serif;
 }
+
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f4f5f7;
-  color: #222;
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.5;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4 {
+  font-family: var(--heading);
   margin: 0;
+  line-height: 1.2;
 }
+
+h1 { font-size: 1.9rem; }
+
+a { color: var(--purple); }
+
+.muted { color: var(--muted); margin: 4px 0 0; }
 
 .container {
-  max-width: 760px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 28px 20px 80px;
 }
 
-/* ---------- Header ---------- */
-.site-header {
-  background: #2f3e9e;
-  padding: 14px 16px;
+/* =========================================================
+   Header: logo left, Add task + profile right, tabs underneath
+   ========================================================= */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-row {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 20px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .logo {
-  color: #fff;
-  font-size: 1.3rem;
+  font-family: var(--heading);
   font-weight: 700;
+  font-size: 1.45rem;
+  color: var(--purple);
   text-decoration: none;
 }
 
-/* ---------- Top of homepage ---------- */
-.page-top {
+.topbar-actions {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
 }
 
-section {
-  margin-bottom: 32px;
+.avatar {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--purple-soft);
+  color: var(--purple);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-section h2 {
+.tabs {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 14px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.tab:hover { color: var(--text); }
+
+.tab.active {
+  color: var(--purple);
+  border-bottom-color: var(--purple);
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: 500 0.95rem var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover { background: var(--bg); }
+
+.btn-primary {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+
+.btn-primary:hover { background: var(--purple-dark); }
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--purple);
+  border-color: #C9CCF5;
+}
+
+.btn-secondary:hover { background: var(--purple-soft); }
+
+.btn-done {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.btn-done:hover { background: #128A3E; }
+
+.btn-full { width: 100%; }
+
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
   font-size: 1.1rem;
-  margin-bottom: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover { background: var(--bg); color: var(--text); }
+
+.row-end {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* =========================================================
+   Messages
+   ========================================================= */
+.flash {
+  background: #E8F7EE;
+  border: 1px solid #BFE6CD;
+  color: #12693A;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.errors {
+  background: #FDECEC;
+  border: 1px solid #F5C2C2;
+  color: #A31F1F;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+
+.errors p { margin: 0 0 4px; font-weight: 600; }
+.errors ul { margin: 0; padding-left: 20px; }
+
+/* =========================================================
+   Homepage
+   ========================================================= */
+.page-head { margin-bottom: 24px; }
+
+.section-title {
+  font-size: 1.2rem;
+  margin: 40px 0 16px;
 }
 
 .count {
-  background: #dde1f3;
-  color: #2f3e9e;
-  border-radius: 10px;
-  padding: 1px 8px;
+  font-family: var(--body);
   font-size: 0.85rem;
-  margin-left: 4px;
+  background: var(--purple-soft);
+  color: var(--purple);
+  border-radius: 10px;
+  padding: 2px 9px;
+  margin-left: 6px;
 }
 
-/* ---------- Buttons ---------- */
-.btn {
-  display: inline-block;
-  padding: 8px 14px;
-  border: 1px solid #c9ccd6;
-  border-radius: 6px;
-  background: #fff;
-  color: #222;
-  font-size: 0.95rem;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: #eef0f6;
-}
-
-.btn-primary {
-  background: #2f3e9e;
-  border-color: #2f3e9e;
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: #24307d;
-}
-
-.btn-done {
-  background: #2e8b57;
-  border-color: #2e8b57;
-  color: #fff;
-}
-
-.btn-done:hover {
-  background: #23703f;
-}
-
-.btn-remove {
-  color: #a12a2a;
-  border-color: #e3b4b4;
-}
-
-.btn-remove:hover {
-  background: #fbe3e3;
+.empty {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
 }
 
 /* ---------- Task cards ---------- */
-.task-list {
-  list-style: none;
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: scale(1.02);
+  box-shadow: 0 10px 24px rgba(28, 30, 38, 0.08);
+  outline: none;
+}
+
+.card:focus-visible { box-shadow: 0 0 0 3px #C9CCF5; }
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -6px -10px 6px 0;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.badge-lab        { background: #E7F6EE; color: #13703F; }
+.badge-assignment { background: var(--purple-soft); color: var(--purple); }
+.badge-quiz       { background: #FDF4D8; color: #8A6400; }
+.badge-test       { background: #FDECEC; color: #B01E1E; }
+
+.card-class {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bin-form { margin: 0; }
+.bin:hover { color: var(--red); background: #FDECEC; }
+
+.card-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.card-due {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.when { color: var(--text); font-weight: 500; }
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.88rem;
+}
+
+.dot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Overdue: grey card with a grey X */
+.card-overdue { background: var(--overdue-bg); }
+.card-overdue .when { color: var(--muted); }
+
+.overdue-x {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #9AA0AD;
+  color: #fff;
+  font-size: 0.7rem;
+  margin-right: 4px;
+}
+
+/* Completed */
+.card-done { opacity: 0.7; }
+.card-done .card-name { text-decoration: line-through; color: var(--muted); }
+
+.done-check {
+  color: var(--green);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+/* =========================================================
+   Pop-up (dialog)
+   ========================================================= */
+.modal {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(28, 30, 38, 0.25);
+  color: var(--text);
+}
+
+.modal::backdrop { background: rgba(20, 22, 32, 0.55); }
+
+.modal-inner { padding: 22px 24px 24px; }
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.modal-meta {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.modal-head h2 {
+  font-size: 1.6rem;
+  word-break: break-word;
+}
+
+.modal-due {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.close-btn { margin: -6px -10px 0 0; }
+
+.modal-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+.modal-section h3 {
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 20px;
+}
+
+.modal-foot form { margin: 0; }
+
+/* =========================================================
+   Form fields (pop-up and Add task page)
+   ========================================================= */
+label,
+.rating legend {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 14px 0 6px;
+  padding: 0;
+}
+
+.optional { font-weight: 400; color: var(--muted); }
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+  color: var(--text);
+}
+
+textarea { resize: vertical; min-height: 110px; }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--purple);
+  border-color: var(--purple);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.edit-form label:first-of-type { margin-top: 0; }
+
+/* ---------- 1-5 rating buttons ---------- */
+.rating {
+  border: none;
   margin: 0;
   padding: 0;
 }
 
-.task-card {
-  background: #fff;
-  border: 1px solid #e1e3ea;
-  border-left: 4px solid #2f3e9e;
-  border-radius: 8px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
+.rating-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }
 
-.task-main {
+.rating input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rating label {
+  margin: 0;
+  min-height: var(--tap);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.rating label:hover { background: var(--bg); }
+
+.rating input:focus-visible + label { outline: 2px solid var(--purple); }
+
+/* The chosen number lights up: green 1-2, yellow 3, red 4-5 */
+.rating input.r1:checked + label,
+.rating input.r2:checked + label { background: var(--green); border-color: var(--green); color: #fff; }
+.rating input.r3:checked + label { background: var(--yellow); border-color: var(--yellow); color: #3B2F00; }
+.rating input.r4:checked + label,
+.rating input.r5:checked + label { background: var(--red); border-color: var(--red); color: #fff; }
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Add task page ---------- */
+.form-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.panel-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px 24px;
+  margin-top: 18px;
+}
+
+.panel-form > label:first-child { margin-top: 0; }
+
+.panel-form .row-end { margin-top: 22px; }
+
+/* =========================================================
+   Big calendar
+   ========================================================= */
+.cal-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
+  margin-bottom: 14px;
 }
 
-.task-name {
-  font-size: 1.05rem;
+.cal-head h1 { min-width: 0; }
+
+.nav-btn {
+  font-size: 1.6rem;
+  border: 1px solid var(--border);
+  background: var(--card);
 }
 
-.task-info {
+.today-btn { margin-left: auto; }
+
+.class-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 6px;
-  font-size: 0.9rem;
-  color: #555;
-}
-
-.task-actions {
-  display: flex;
   gap: 8px;
-  margin-top: 12px;
-}
-
-.task-actions form {
-  margin: 0;
-}
-
-/* Completed tasks look faded and crossed out */
-.task-card.completed {
-  border-left-color: #9aa0ad;
-  background: #f0f1f4;
-  opacity: 0.75;
-}
-
-.task-card.completed .task-name {
-  text-decoration: line-through;
-  color: #777;
-}
-
-/* ---------- Type tags ---------- */
-.tag {
-  font-size: 0.8rem;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #e5e7ee;
-  white-space: nowrap;
-}
-
-.tag-lab        { background: #e0f2e9; color: #1d6b43; }
-.tag-assignment { background: #e3e8fb; color: #2f3e9e; }
-.tag-quiz       { background: #fdf1dc; color: #8a5a00; }
-.tag-test       { background: #fbe3e3; color: #a12a2a; }
-
-/* ---------- Notes ---------- */
-.notes {
-  margin-top: 10px;
-  font-size: 0.9rem;
-}
-
-.notes summary {
-  cursor: pointer;
-  color: #2f3e9e;
-}
-
-.notes p {
-  margin: 6px 0 0;
-  white-space: pre-wrap;
-}
-
-.empty {
-  color: #777;
-  font-style: italic;
-}
-
-/* ---------- Messages ---------- */
-.flash {
-  background: #e0f2e9;
-  border: 1px solid #b6dfc8;
-  color: #1d6b43;
-  padding: 10px 14px;
-  border-radius: 6px;
   margin-bottom: 16px;
 }
 
-.errors {
-  background: #fbe3e3;
-  border: 1px solid #f0bcbc;
-  color: #a12a2a;
-  padding: 10px 14px;
-  border-radius: 6px;
-  margin: 16px 0;
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font: 500 0.88rem var(--body);
+  cursor: pointer;
 }
 
-.errors p {
-  margin: 0 0 4px;
+.chip.active {
+  background: var(--purple-soft);
+  border-color: #C9CCF5;
+  color: var(--purple);
+}
+
+.hidden-by-filter { display: none !important; }
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+
+.cal-layout.has-panel { grid-template-columns: 1fr 320px; }
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-wd {
+  padding: 10px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.cal-day {
+  min-height: 112px;
+  padding: 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.cal-day:nth-child(7n) { border-right: none; }
+.cal-day:hover { background: #FAFAFD; }
+.cal-day.out { background: #FAFAFC; color: #B4B8C4; }
+
+.cal-day.selected {
+  background: var(--purple-soft);
+  box-shadow: inset 0 0 0 2px var(--purple);
+}
+
+.cal-num {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.88rem;
   font-weight: 600;
 }
 
-.errors ul {
-  margin: 0;
-  padding-left: 20px;
-}
+/* Today's date in purple */
+.cal-day.today .cal-num { background: var(--purple); color: #fff; }
 
-/* ---------- Form ---------- */
-.task-form {
-  background: #fff;
-  border: 1px solid #e1e3ea;
-  border-radius: 8px;
-  padding: 20px;
-  margin-top: 16px;
-}
-
-.task-form label {
+.cal-label {
   display: block;
-  font-weight: 600;
-  margin: 14px 0 4px;
-}
-
-.task-form label:first-child {
-  margin-top: 0;
-}
-
-.optional {
-  font-weight: 400;
-  color: #888;
-  font-size: 0.85rem;
-}
-
-.task-form input,
-.task-form select,
-.task-form textarea {
-  width: 100%;
-  padding: 9px 10px;
-  border: 1px solid #c9ccd6;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 6px;
   border-radius: 6px;
-  font: inherit;
-  background: #fff;
+  border-left: 3px solid var(--c);
+  background: color-mix(in srgb, var(--c) 14%, white);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.task-form input:focus,
-.task-form select:focus,
-.task-form textarea:focus {
-  outline: 2px solid #2f3e9e;
-  border-color: #2f3e9e;
+.cal-more {
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding-left: 4px;
 }
 
-.row {
+/* ---------- Day panel (right side) ---------- */
+.day-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px 18px;
+  position: sticky;
+  top: 130px;
+}
+
+.day-panel-head {
   display: flex;
-  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
 }
 
-.row > div {
-  flex: 1;
-}
+.day-panel-head h2 { font-size: 1.3rem; }
 
-.form-actions {
+.mini-list {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
-/* ---------- Phones ---------- */
-@media (max-width: 500px) {
-  .page-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.mini-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
 
-  .page-top .btn {
-    text-align: center;
-  }
+.mini-card:hover,
+.mini-card:focus-visible {
+  transform: scale(1.02);
+  box-shadow: 0 8px 18px rgba(28, 30, 38, 0.08);
+  outline: none;
+}
 
-  .row {
-    flex-direction: column;
-    gap: 0;
-  }
+.mini-name {
+  font-size: 1rem;
+  margin: 8px 0 8px;
+}
 
-  .task-actions .btn,
-  .task-actions form {
-    flex: 1;
-    text-align: center;
-  }
+.day-panel .muted { margin: 0 0 16px; }
 
-  .task-actions form .btn {
-    width: 100%;
+/* =========================================================
+   Side calendar (purple tab on the right edge)
+   ========================================================= */
+.side-cal {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translate(300px, -50%);
+  display: flex;
+  align-items: center;
+  z-index: 30;
+  transition: transform 0.25s ease;
+}
+
+.side-cal.open { transform: translate(0, -50%); }
+
+/* Hide the panel (and its shadow) while it's tucked away */
+.side-cal:not(.open) .side-panel {
+  visibility: hidden;
+  box-shadow: none;
+  transition: visibility 0s 0.25s;
+}
+
+.side-tab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  padding: 16px 10px;
+  min-width: var(--tap);
+  font: 600 0.9rem var(--body);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: -4px 4px 14px rgba(79, 70, 229, 0.25);
+}
+
+.side-tab:hover { background: var(--purple-dark); }
+
+.side-panel {
+  width: 300px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-right: none;
+  border-radius: var(--radius) 0 0 var(--radius);
+  padding: 14px 16px 16px;
+  box-shadow: -10px 10px 30px rgba(28, 30, 38, 0.12);
+}
+
+.side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.side-head h3 { font-size: 1.05rem; }
+
+.mini-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 14px;
+}
+
+.mini-wd {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.mini-day {
+  position: relative;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mini-day:hover { background: var(--bg); }
+.mini-day.out { color: #B4B8C4; }
+.mini-day.today { background: var(--purple); color: #fff; font-weight: 600; }
+
+.mini-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+}
+
+.mini-day.today .mini-dot { box-shadow: 0 0 0 1.5px #fff; }
+
+/* =========================================================
+   Phones and small screens
+   ========================================================= */
+@media (max-width: 860px) {
+  .cal-layout.has-panel { grid-template-columns: 1fr; }
+  .day-panel { position: static; }
+}
+
+@media (max-width: 600px) {
+  .container { padding: 20px 14px 80px; }
+  h1 { font-size: 1.55rem; }
+
+  .topbar-row { padding: 10px 14px 4px; }
+  .tabs { padding: 0 8px; }
+
+  .card-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; gap: 0; }
+
+  .modal-inner { padding: 18px 16px 20px; }
+  .modal-foot { flex-direction: column-reverse; }
+  .modal-foot .btn,
+  .modal-foot form { width: 100%; }
+
+  /* On phones the big calendar shows a dot per task instead of names */
+  .cal-day { min-height: 64px; padding: 4px; gap: 2px; }
+  .cal-num { width: 24px; height: 24px; font-size: 0.8rem; }
+  .cal-label {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--c);
+    font-size: 0;
   }
+  .cal-more { font-size: 0.65rem; padding: 0; }
+
+  .today-btn { padding: 0 12px; }
+
+  /* Slimmer side tab on phones, with room so it doesn't cover the cards */
+  .container { padding-right: 40px; }
+  .side-tab { min-width: 30px; padding: 12px 6px; font-size: 0.8rem; }
+  .side-cal { transform: translate(280px, -50%); }
+  .side-cal.open { transform: translate(0, -50%); }
+  .side-panel { width: 280px; }
 }

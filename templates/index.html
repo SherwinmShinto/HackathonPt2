@@ -1,73 +1,40 @@
 {% extends "base.html" %}
+{% from "_macros.html" import task_card, task_modal %}
+{% set active_tab = "tasks" %}
+
+{#
+  Parker passes:
+    pending_tasks   = not-done tasks from taskfuncs.get_tasks(...) (already in priority order)
+    completed_tasks = done tasks from taskfuncs.get_tasks(...)
+#}
 
 {% block content %}
-<div class="page-top">
-  <h1>My Tasks</h1>
-  <a href="/add" class="btn btn-primary">+ Add Task</a>
+<div class="page-head">
+  <div>
+    <h1>My tasks</h1>
+    <p class="muted">{{ pending_tasks|length }} to do · soonest due first</p>
+  </div>
 </div>
 
-<section>
-  <h2>Pending <span class="count">{{ pending_tasks|length }}</span></h2>
+{% if pending_tasks %}
+  <div class="card-grid">
+    {% for task in pending_tasks %}{{ task_card(task) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>Nothing to do right now.</p>
+    <a href="/add" class="btn btn-primary">+ Add task</a>
+  </div>
+{% endif %}
 
-  {% if pending_tasks %}
-    <ul class="task-list">
-      {% for task in pending_tasks %}
-        <li class="task-card">
-          <div class="task-main">
-            <h3 class="task-name">{{ task.name }}</h3>
-            <span class="tag tag-{{ task.type|lower }}">{{ task.type }}</span>
-          </div>
+{% if completed_tasks %}
+  <h2 class="section-title">Completed <span class="count">{{ completed_tasks|length }}</span></h2>
+  <div class="card-grid">
+    {% for task in completed_tasks %}{{ task_card(task) }}{% endfor %}
+  </div>
+{% endif %}
 
-          <div class="task-info">
-            <span>Due: {{ task.due if task.due else "No due date" }}</span>
-            <span>Urgency: {{ task.urgency }}/5</span>
-            <span>Difficulty: {{ task.difficulty }}/5</span>
-          </div>
-
-          <div class="task-actions">
-            <form action="/complete/{{ task.id }}" method="post">
-              <button type="submit" class="btn btn-done">Complete</button>
-            </form>
-            <form action="/remove/{{ task.id }}" method="post">
-              <button type="submit" class="btn btn-remove">Remove</button>
-            </form>
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">No pending tasks. Add one to get started.</p>
-  {% endif %}
-</section>
-
-<section>
-  <h2>Completed <span class="count">{{ completed_tasks|length }}</span></h2>
-
-  {% if completed_tasks %}
-    <ul class="task-list">
-      {% for task in completed_tasks %}
-        <li class="task-card completed">
-          <div class="task-main">
-            <h3 class="task-name">{{ task.name }}</h3>
-            <span class="tag tag-{{ task.type|lower }}">{{ task.type }}</span>
-          </div>
-
-          <div class="task-info">
-            <span>Due: {{ task.due if task.due else "No due date" }}</span>
-            <span>Urgency: {{ task.urgency }}/5</span>
-            <span>Difficulty: {{ task.difficulty }}/5</span>
-          </div>
-
-          <div class="task-actions">
-            <form action="/remove/{{ task.id }}" method="post">
-              <button type="submit" class="btn btn-remove">Remove</button>
-            </form>
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">Nothing completed yet.</p>
-  {% endif %}
-</section>
+{# One pop-up per task, hidden until its card is clicked #}
+{% for task in pending_tasks %}{{ task_modal(task) }}{% endfor %}
+{% for task in completed_tasks %}{{ task_modal(task) }}{% endfor %}
 {% endblock %}
