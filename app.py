@@ -58,7 +58,7 @@ def complete(task_id):
     else:
         flash("Task not found")
     
-    return redirect("/")
+    return redirect(request.referrer or "/")
     
 @app.route("/edit/<task_id>", methods=["POST"])
 def edit(task_id):
