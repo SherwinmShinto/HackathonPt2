@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini_card, task_modal %}
+{% set active_tab = "calendar" %}
+
+{#
+  Parker passes:
+    month = taskfuncs.build_month(tasks, year, month, selected=date)
+            year / month / date come from the link, e.g. /calendar?year=2026&month=12&date=2026-12-08
+            (no year/month in the link = this month, no date = nothing selected)
+  Everything else (the selected day, its tasks, the class list) is worked out below from `month`.
+#}
+
+{# Find the selected day and every class that has a task this month #}
+{% set ns = namespace(selected=None, classes=[]) %}
+{% for week in month.weeks %}
+  {% for day in week %}
+    {% if day.is_selected %}{% set ns.selected = day %}{% endif %}
+    {% for t in day.tasks %}
+      {% if t.class and t.class not in ns.classes %}{% set ns.classes = ns.classes + [t.class] %}{% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endfor %}
+{% set month_name = month.title.split(" ")[0] %}
+
+{% block title %}Calendar - TaskWare{% endblock %}
+
+{% block content %}
+<div class="cal-head">
+  <a href="/calendar?year={{ month.prev_year }}&month={{ month.prev_month }}" class="icon-btn nav-btn" aria-label="Previous month">‹</a>
+  <h1>{{ month.title }}</h1>
+  <a href="/calendar?year={{ month.next_year }}&month={{ month.next_month }}" class="icon-btn nav-btn" aria-label="Next month">›</a>
+  <a href="/calendar" class="btn btn-secondary today-btn">Today</a>
+</div>
+
+{% if ns.classes %}
+  <div class="class-filters" aria-label="Show or hide classes">
+    {% for c in ns.classes|sort %}
+      <button type="button" class="chip active" data-filter="{{ c }}" aria-pressed="true">{{ c }}</button>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="cal-layout{{ ' has-panel' if ns.selected }}">
+  <div class="cal">
+    {% for d in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] %}
+      <div class="cal-wd">{{ d }}</div>
+    {% endfor %}
+
+    {% for week in month.weeks %}
+      {% for day in week %}
+        <a href="/calendar?year={{ month.year }}&month={{ month.month }}&date={{ day.date }}"
+           class="cal-day{{ ' out' if not day.in_month }}{{ ' today' if day.is_today }}{{ ' selected' if day.is_selected }}">
+          <span class="cal-num">{{ day.day }}</span>
+          {% for t in day.tasks[:3] %}
+            <span class="cal-label" data-class="{{ t.class }}" style="--c: {{ t.urgency_color }}">{{ t.name }}</span>
+          {% endfor %}
+          {% if day.tasks|length > 3 %}
+            <span class="cal-more">+{{ day.tasks|length - 3 }} more</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  {% if ns.selected %}
+    <aside class="day-panel">
+      <div class="day-panel-head">
+        <h2>{{ month_name }} {{ ns.selected.day }}</h2>
+        <a href="/calendar?year={{ month.year }}&month={{ month.month }}" class="icon-btn" aria-label="Close">✕</a>
+      </div>
+
+      {% if ns.selected.tasks %}
+        <div class="mini-list">
+          {% for t in ns.selected.tasks %}{{ mini_card(t) }}{% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Nothing due this day.</p>
+      {% endif %}
+
+      <a href="/add?due={{ ns.selected.date }}" class="btn btn-primary btn-full">+ Add task on this day</a>
+    </aside>
+
+    {% for t in ns.selected.tasks %}{{ task_modal(t) }}{% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

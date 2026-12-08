@@ -4,24 +4,65 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}TaskWare{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="site-header">
-    <a href="/" class="logo">TaskWare</a>
+  <header class="topbar">
+    <div class="topbar-row">
+      <a href="/" class="logo">TaskWare</a>
+      <div class="topbar-actions">
+        <a href="/add" class="btn btn-primary">+ Add task</a>
+        <span class="avatar" title="Profile" aria-label="Profile">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        </span>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="/" class="tab{{ ' active' if active_tab == 'tasks' }}">Tasks</a>
+      <a href="/calendar" class="tab{{ ' active' if active_tab == 'calendar' }}">Calendar</a>
+    </nav>
   </header>
 
   <main class="container">
-    {# Messages like "Task added" — Parker sends these with flash() #}
     {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        {% for message in messages %}
-          <div class="flash">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
+      {% for message in messages %}
+        <div class="flash">{{ message }}</div>
+      {% endfor %}
     {% endwith %}
 
     {% block content %}{% endblock %}
   </main>
+
+  {# ---------- Side calendar tab (every page except the calendar page) ----------
+     Parker passes `side_month` = taskfuncs.build_month(tasks, this year, this month) #}
+  {% if side_month and active_tab != 'calendar' %}
+  <aside class="side-cal" id="side-cal">
+    <button type="button" class="side-tab" data-side-toggle aria-expanded="false" aria-controls="side-panel">Calendar</button>
+    <div class="side-panel" id="side-panel">
+      <div class="side-head">
+        <h3>{{ side_month.title }}</h3>
+        <button type="button" class="icon-btn" data-side-toggle aria-label="Close calendar">✕</button>
+      </div>
+      <div class="mini-cal">
+        {% for d in ["S", "M", "T", "W", "T", "F", "S"] %}<span class="mini-wd">{{ d }}</span>{% endfor %}
+        {% for week in side_month.weeks %}
+          {% for day in week %}
+            <a href="/calendar?year={{ day.date[:4]|int }}&month={{ day.date[5:7]|int }}&date={{ day.date }}"
+               class="mini-day{{ ' out' if not day.in_month }}{{ ' today' if day.is_today }}">
+              {{ day.day }}
+              {% if day.dot_color %}<span class="mini-dot" style="background: {{ day.dot_color }}"></span>{% endif %}
+            </a>
+          {% endfor %}
+        {% endfor %}
+      </div>
+      <a href="/calendar" class="btn btn-primary btn-full">Open full calendar</a>
+    </div>
+  </aside>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
