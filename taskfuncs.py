@@ -1,8 +1,17 @@
 """
 taskfuncs.py - TaskWare task logic
+Owner: Sherwin Shinto
 
 This file handles everything you can do with a task:
-add, view, edit, add notes, complete, remove, and the calendar.     
+add, view, edit, add notes, complete, undo complete, remove,
+priority score, heavy workload warnings, the calendar, and username checks.
+
+It does not show anything on screen and does not save anything.
+The website (app.py) calls these functions, then saves with readwrite.py.
+Each user has their own task file:
+    tasks = taskfuncs.normalize_tasks(readwrite.load_tasks(username))   # load
+    ... use the functions below ...
+    readwrite.update_tasks(tasks, username)                              # save
 
 Each saved task looks like this:
     "a1b2c3d4": {
@@ -22,8 +31,9 @@ change and can have spaces, which do not work well in website links.
 """
 
 import calendar
+import re
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 DATE_FORMAT = "%Y-%m-%d"  # dates look like 2026-10-10
 TASK_TYPES = ["Lab", "Assignment", "Quiz", "Test"]
@@ -42,6 +52,22 @@ RED = "#DC2626"      # 4 or 5
 YELLOW = "#EAB308"   # 3
 GREEN = "#16A34A"    # 1 or 2
 
+# Weighted priority score (0 to 100). The three weights add up to 100.
+WEIGHT_DUE = 50          # how soon it is due matters most
+WEIGHT_DIFFICULTY = 30   # harder tasks need more time
+WEIGHT_URGENCY = 20      # how important the user said it is
+DUE_WINDOW_DAYS = 14     # tasks due 14+ days away get no "due soon" points
+
+# Heavy workload: at least HEAVY_MIN_TASKS tasks due within HEAVY_WINDOW_DAYS,
+# with at least HEAVY_MIN_HARD of them rated difficulty HARD_LEVEL or higher
+HEAVY_WINDOW_DAYS = 7
+HEAVY_MIN_TASKS = 3
+HEAVY_MIN_HARD = 2
+HARD_LEVEL = 4
+
+# Usernames: letters and numbers only, 3 to 20 characters
+USERNAME_PATTERN = re.compile(r"[A-Za-z0-9]{3,20}")
+
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -53,6 +79,15 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 def normalize_command(text):
     # Removes spaces and capitals: "Task List" becomes "tasklist"
     return "".join(text.split()).lower()
+
+
+def is_valid_username(text):
+    """
+    True if the username is safe to use: letters and numbers only, 3 to 20 characters.
+    This matters because the username becomes part of a file name.
+    Something like "../../secret" is rejected, so nobody can reach other files.
+    """
+    return isinstance(text, str) and USERNAME_PATTERN.fullmatch(text) is not None
 
 
 def is_valid_date(text):
@@ -344,6 +379,18 @@ def complete_task(tasks, task_id):
     return True
 
 
+def uncomplete_task(tasks, task_id):
+    """
+    Undo: marks a completed task as not done again (the opposite of complete_task).
+
+    Gives back True if the task was found, False if not.
+    """
+    if task_id not in tasks:
+        return False
+    tasks[task_id]["completed"] = False
+    return True
+
+
 def delete_task(tasks, task_id):
     """
     Removes a task completely.
@@ -373,6 +420,7 @@ def task_view(task, today=None):
         due_text         "Dec 7" (or "No due date")
         when_text        "today", "tomorrow", "in 3 days", or "2 days late"
         overdue          True if the due date has passed and it is not done
+        priority         priority score from 0 to 100 (higher = do it sooner)
         urgency_color    dot colour for urgency
         urgency_label    "High", "Medium" or "Low"
         difficulty_color dot colour for difficulty
@@ -401,6 +449,7 @@ def task_view(task, today=None):
             view["when_text"] = f"{-days} days late"
 
     view["overdue"] = is_overdue(task, today)
+    view["priority"] = priority_score(task, today)
     view["urgency_color"] = rating_color(task["urgency"])
     view["urgency_label"] = rating_label(task["urgency"])
     view["difficulty_color"] = rating_color(task["difficulty"])
@@ -419,30 +468,60 @@ def get_task(tasks, task_id, today=None):
     return task_view(task, today)
 
 
-def _priority_key(task):
-    # Order: not done first, then soonest due date (no date last),
-    # then hardest, then most urgent, then A-Z
+def priority_score(task, today=None):
+    """
+    Gives a task a priority score from 0 to 100. Higher means do it sooner.
+
+    score = 50% how soon it is due + 30% difficulty + 20% urgency
+        due soon:   overdue or due today = full points, then fewer points each day,
+                    nothing for 14+ days away or no due date
+        difficulty: 1 = no points, 5 = full points
+        urgency:    1 = no points, 5 = full points
+
+    So a hard task due in a few days can beat an easy task due tomorrow.
+    """
+    today = today or date.today()
+    due = to_date(task.get("due"))
+    if due is None:
+        due_part = 0.0
+    else:
+        days_left = (due - today).days
+        if days_left <= 0:
+            due_part = 1.0
+        else:
+            due_part = max(0.0, 1 - days_left / DUE_WINDOW_DAYS)
+
+    difficulty_part = (task["difficulty"] - RATING_MIN) / (RATING_MAX - RATING_MIN)
+    urgency_part = (task["urgency"] - RATING_MIN) / (RATING_MAX - RATING_MIN)
+
+    score = (WEIGHT_DUE * due_part
+             + WEIGHT_DIFFICULTY * difficulty_part
+             + WEIGHT_URGENCY * urgency_part)
+    return round(score)
+
+
+def _priority_key(task, today=None):
+    # Order: not done first, then highest score, then soonest due date, then A-Z
     due = task.get("due")
     return (
         bool(task.get("completed")),
+        -priority_score(task, today),
         due is None,
         due or "",
-        -task["difficulty"],
-        -task["urgency"],
         str(task.get("name", "")).lower(),
     )
 
 
 def get_tasks(tasks, include_completed=True, today=None):
     """
-    Gives back all tasks for the homepage, ready to show, in priority order:
-    soonest due date first, then hardest, then most urgent. Completed tasks last.
+    Gives back all tasks for the homepage, ready to show, highest priority score
+    first (see priority_score). Completed tasks go last.
     """
     task_list = [
         task for task in tasks.values()
         if include_completed or not task.get("completed")
     ]
-    task_list.sort(key=_priority_key)
+    task_list.sort(key=lambda task: _priority_key(task, today))
     return [task_view(task, today) for task in task_list]
 
 
@@ -450,6 +529,78 @@ def get_overdue_tasks(tasks, today=None):
     """Gives back only the tasks whose due date has passed and are not done."""
     return [view for view in get_tasks(tasks, include_completed=False, today=today)
             if view["overdue"]]
+
+
+# ---------------------------------------------------------------------------
+# Heavy workload warnings
+# ---------------------------------------------------------------------------
+
+def _short_date(day):
+    # 2026-12-07 becomes "Dec 7"
+    return f"{MONTHS[day.month - 1]} {day.day}"
+
+
+def find_heavy_workload(tasks, today=None):
+    """
+    Finds busy stretches coming up: at least 3 not-done tasks due within 7 days,
+    with at least 2 of them rated hard (difficulty 4 or 5).
+    Busy stretches that overlap are joined into one.
+
+    Gives back a list (empty if there is nothing to warn about). Each item has:
+        start, end      "2026-12-07", "2026-12-10"
+        start_text      "Dec 7"
+        end_text        "Dec 10"
+        task_count      4
+        hard_count      3
+        task_names      ["Sprint 2", "Head Soccer checkpoint", ...]
+        message         "Heavy workload: Dec 7 - Dec 10. 4 tasks due, 3 rated hard."
+    """
+    today = today or date.today()
+
+    # Only tasks that are not done and are due today or later
+    upcoming = []
+    for task in tasks.values():
+        due = to_date(task.get("due"))
+        if due and due >= today and not task.get("completed"):
+            upcoming.append((due, task))
+    upcoming.sort(key=lambda pair: pair[0])
+
+    # Look at every 7-day window that starts on a due date
+    periods = []
+    for start, _ in upcoming:
+        end_limit = start + timedelta(days=HEAVY_WINDOW_DAYS - 1)
+        in_window = [(due, task) for due, task in upcoming if start <= due <= end_limit]
+        hard = [t for _, t in in_window if t["difficulty"] >= HARD_LEVEL]
+        if len(in_window) >= HEAVY_MIN_TASKS and len(hard) >= HEAVY_MIN_HARD:
+            end = max(due for due, _ in in_window)
+            ids = {t["id"] for _, t in in_window}
+            if periods and start <= periods[-1]["end_date"]:
+                # Overlaps the last busy stretch: join them
+                periods[-1]["end_date"] = max(periods[-1]["end_date"], end)
+                periods[-1]["ids"] |= ids
+            else:
+                periods.append({"start_date": start, "end_date": end, "ids": ids})
+
+    # Turn each busy stretch into ready-to-show details
+    results = []
+    for period in periods:
+        found = [tasks[task_id] for task_id in period["ids"]]
+        found.sort(key=lambda t: (t["due"], -t["difficulty"]))
+        hard_count = sum(1 for t in found if t["difficulty"] >= HARD_LEVEL)
+        start_text = _short_date(period["start_date"])
+        end_text = _short_date(period["end_date"])
+        when = start_text if start_text == end_text else f"{start_text} - {end_text}"
+        results.append({
+            "start": period["start_date"].strftime(DATE_FORMAT),
+            "end": period["end_date"].strftime(DATE_FORMAT),
+            "start_text": start_text,
+            "end_text": end_text,
+            "task_count": len(found),
+            "hard_count": hard_count,
+            "task_names": [t["name"] for t in found],
+            "message": f"Heavy workload: {when}. {len(found)} tasks due, {hard_count} rated hard.",
+        })
+    return results
 
 
 # ---------------------------------------------------------------------------
