@@ -8,16 +8,53 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    // Apply the saved theme before the page draws, so it doesn't flash
+    try {
+      var t = JSON.parse(localStorage.getItem("taskware-theme") || "{}");
+      if (t.mode === "dark") document.documentElement.dataset.mode = "dark";
+      if (t.accent) document.documentElement.dataset.accent = t.accent;
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  {% block topbar %}
   <header class="topbar">
     <div class="topbar-row">
       <a href="/" class="logo">TaskWare</a>
       <div class="topbar-actions">
-        <a href="/add" class="btn btn-primary">+ Add task</a>
-        <span class="avatar" title="Profile" aria-label="Profile">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-        </span>
+        <a href="/add" class="btn btn-primary" aria-label="Add task">+<span class="hide-sm">&nbsp;Add task</span></a>
+
+        {# Logged-in username (Parker stores it in session["username"]) and log out #}
+        {% if session.get("username") %}
+          <span class="user-name hide-sm" title="Logged in as {{ session['username'] }}">{{ session["username"] }}</span>
+          <a href="/logout" class="logout-link">Log out</a>
+        {% endif %}
+
+        {# Profile circle opens the theme settings #}
+        <div class="theme-menu">
+          <button type="button" class="avatar" data-theme-toggle aria-expanded="false" aria-controls="theme-panel" title="Profile and theme">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          </button>
+          <div class="theme-panel" id="theme-panel" hidden>
+            {% if session.get("username") %}
+              <p class="theme-user">Logged in as <strong>{{ session["username"] }}</strong></p>
+            {% endif %}
+            <p class="theme-label">Mode</p>
+            <div class="seg" role="group" aria-label="Light or dark mode">
+              <button type="button" data-mode="light">Light</button>
+              <button type="button" data-mode="dark">Dark</button>
+            </div>
+            <p class="theme-label">Accent colour</p>
+            <div class="swatches" role="group" aria-label="Accent colour">
+              <button type="button" class="swatch" data-accent="purple" style="--s: #4F46E5" aria-label="Purple"></button>
+              <button type="button" class="swatch" data-accent="blue" style="--s: #2563EB" aria-label="Blue"></button>
+              <button type="button" class="swatch" data-accent="teal" style="--s: #0D9488" aria-label="Teal"></button>
+              <button type="button" class="swatch" data-accent="pink" style="--s: #DB2777" aria-label="Pink"></button>
+            </div>
+            <button type="button" class="theme-reset" data-theme-reset>Reset to default</button>
+          </div>
+        </div>
       </div>
     </div>
     <nav class="tabs">
@@ -25,6 +62,7 @@
       <a href="/calendar" class="tab{{ ' active' if active_tab == 'calendar' }}">Calendar</a>
     </nav>
   </header>
+  {% endblock %}
 
   <main class="container">
     {% with messages = get_flashed_messages() %}
@@ -38,7 +76,7 @@
 
   {# ---------- Side calendar tab (every page except the calendar page) ----------
      Parker passes `side_month` = taskfuncs.build_month(tasks, this year, this month) #}
-  {% if side_month and active_tab != 'calendar' %}
+  {% if side_month and active_tab not in ['calendar', 'login'] %}
   <aside class="side-cal" id="side-cal">
     <button type="button" class="side-tab" data-side-toggle aria-expanded="false" aria-controls="side-panel">Calendar</button>
     <div class="side-panel" id="side-panel">
