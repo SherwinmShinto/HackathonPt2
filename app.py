@@ -5,7 +5,7 @@ import readwrite
 import os
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY")
+app.secret_key = os.environ.get("SECRET_KEY", "taskware-dev")
 
 def load_all_tasks():
     return taskfuncs.normalize_tasks(readwrite.load_tasks(session["username"]))
