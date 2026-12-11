@@ -39,6 +39,8 @@
 {% macro task_card(task) %}
 <article class="card{{ ' card-overdue' if task.overdue }}{{ ' card-done' if task.completed }}"
          data-open="task-{{ task.id }}" data-class="{{ task.class }}"
+         data-type="{{ task.type }}" data-urgency="{{ task.urgency_label }}"
+         data-difficulty="{{ task.difficulty_label }}" data-due="{{ task.due or '' }}"
          tabindex="0" role="button" aria-label="Open {{ task.name }}">
   <div class="card-top">
     <div class="card-tags">
@@ -59,6 +61,13 @@
   </p>
 
   {{ dots(task) }}
+
+  {% if task.completed %}
+    {# Undo: puts a completed task back in the to-do list #}
+    <form action="/uncomplete/{{ task.id }}" method="post" class="undo-form" data-stop>
+      <button type="submit" class="btn btn-secondary btn-undo">↩ Undo</button>
+    </form>
+  {% endif %}
 </article>
 {% endmacro %}
 
@@ -129,7 +138,11 @@
     </section>
 
     <footer class="modal-foot">
-      {% if not task.completed %}
+      {% if task.completed %}
+        <form action="/uncomplete/{{ task.id }}" method="post">
+          <button type="submit" class="btn btn-secondary">↩ Mark incomplete</button>
+        </form>
+      {% else %}
         <form action="/complete/{{ task.id }}" method="post">
           <button type="submit" class="btn btn-done">Mark complete</button>
         </form>

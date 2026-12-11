@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set active_tab = "login" %}
+
+{#
+  Login page. The form posts name="username" to /login (agreed in the sprint plan).
+
+  Parker passes (all optional):
+    error          = a message to show, e.g. "Use 3-20 letters and numbers only."
+    use_passwords  = True to also show a password box (only if we add real accounts,
+                     using Sherwin's readwrite.check_password). Field name="password".
+  What the user typed comes back automatically from the form, so nothing to pass for that.
+#}
+
+{% block title %}Log in - TaskWare{% endblock %}
+
+{% block topbar %}{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <p class="logo login-logo">TaskWare</p>
+    <h1>Welcome back</h1>
+    <p class="muted">Enter your username to see your tasks.</p>
+
+    {% if error %}
+      <div class="errors"><p>{{ error }}</p></div>
+    {% endif %}
+
+    <form method="post" action="/login" class="login-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username"
+             value="{{ request.form.get('username', '') }}"
+             minlength="3" maxlength="20" pattern="[A-Za-z0-9]{3,20}"
+             autocomplete="username" autocapitalize="none" spellcheck="false"
+             title="3-20 letters and numbers, no spaces"
+             required autofocus>
+      <p class="hint">3-20 letters and numbers, no spaces or symbols.</p>
+
+      {% if use_passwords %}
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-full login-btn">Log in</button>
+    </form>
+
+    <p class="login-note">Your tasks are saved under your username, so use the same one each time.</p>
+  </div>
+</div>
+{% endblock %}

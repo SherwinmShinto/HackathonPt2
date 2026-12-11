@@ -4,20 +4,77 @@
 
 {#
   Parker passes:
-    pending_tasks   = not-done tasks from taskfuncs.get_tasks(...) (already in priority order)
+    pending_tasks   = not-done tasks from taskfuncs.get_tasks(...) (highest priority first)
     completed_tasks = done tasks from taskfuncs.get_tasks(...)
+    heavy_periods   = taskfuncs.find_heavy_workload(tasks)   (empty list = no warning)
+  Filters run in the browser (static/app.js), so they need nothing from the backend.
 #}
 
 {% block content %}
 <div class="page-head">
   <div>
     <h1>My tasks</h1>
-    <p class="muted">{{ pending_tasks|length }} to do · soonest due first</p>
+    <p class="muted">{{ pending_tasks|length }} to do · highest priority first</p>
   </div>
 </div>
 
+{# ---------- Heavy workload warning ---------- #}
+{% if heavy_periods %}
+  {% for period in heavy_periods %}
+    <div class="heavy-warning" role="alert">
+      <span class="heavy-icon" aria-hidden="true">!</span>
+      <div>
+        <p class="heavy-title">{{ period.message }}</p>
+        <p class="heavy-tasks">{{ period.task_names|join(", ") }}</p>
+        <a href="/calendar?year={{ period.start[:4]|int }}&month={{ period.start[5:7]|int }}&date={{ period.start }}" class="heavy-link">See it on the calendar →</a>
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ---------- Filters ---------- #}
+{% if pending_tasks or completed_tasks %}
+  <form class="filters" id="filters" aria-label="Filter tasks" onsubmit="return false">
+    <div class="filter">
+      <label for="f-type">Type</label>
+      <select id="f-type" data-filter-key="type">
+        <option value="">All types</option>
+        {% for t in ["Lab", "Assignment", "Quiz", "Test"] %}<option>{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter">
+      <label for="f-urgency">Urgency</label>
+      <select id="f-urgency" data-filter-key="urgency">
+        <option value="">Any urgency</option>
+        <option>High</option><option>Medium</option><option>Low</option>
+      </select>
+    </div>
+    <div class="filter">
+      <label for="f-difficulty">Difficulty</label>
+      <select id="f-difficulty" data-filter-key="difficulty">
+        <option value="">Any difficulty</option>
+        <option>Hard</option><option>Medium</option><option>Easy</option>
+      </select>
+    </div>
+    <div class="filter">
+      <label for="f-due">Due date</label>
+      <select id="f-due" data-filter-key="due">
+        <option value="">Any time</option>
+        <option value="overdue">Overdue</option>
+        <option value="today">Today</option>
+        <option value="week">Next 7 days</option>
+        <option value="later">Later</option>
+        <option value="none">No due date</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-secondary filter-clear" id="filter-clear" hidden>Clear filters</button>
+  </form>
+  <p class="muted filter-empty" id="filter-empty" hidden>No tasks match these filters.</p>
+{% endif %}
+
+{# ---------- To do ---------- #}
 {% if pending_tasks %}
-  <div class="card-grid">
+  <div class="card-grid" data-filter-grid>
     {% for task in pending_tasks %}{{ task_card(task) }}{% endfor %}
   </div>
 {% else %}
@@ -27,9 +84,10 @@
   </div>
 {% endif %}
 
+{# ---------- Completed ---------- #}
 {% if completed_tasks %}
   <h2 class="section-title">Completed <span class="count">{{ completed_tasks|length }}</span></h2>
-  <div class="card-grid">
+  <div class="card-grid" data-filter-grid>
     {% for task in completed_tasks %}{{ task_card(task) }}{% endfor %}
   </div>
 {% endif %}
